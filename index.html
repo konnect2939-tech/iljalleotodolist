@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; connect-src 'self' https://uavtifsubnhnqiysswph.supabase.co; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#F5F6F8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0D0F14" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<title>일잘러투두리스트</title>
+<meta name="description" content="양식을 고르면 일의 순서와 할 일이 채워지고, 체크만 하면 기록이 마크다운으로 남는 워크플로우 투두리스트">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css?v=e0375a1">
+</head>
+<body>
+<div id="app">
+  <main id="home">
+    <header><button id="menu" class="tool"></button><h1 id="title"></h1><button id="to-forms" class="phone"></button><button id="plus"></button></header>
+    <div id="tools"><button id="share" class="tool"></button><button id="find" class="tool"></button><label id="find-row"><input id="q" maxlength="200" enterkeyhint="search"><button id="q-clear" class="tool"></button></label></div>
+    <div id="list"></div>
+  </main>
+  <div id="grip-forms" class="grip" role="separator" aria-orientation="vertical" aria-valuemin="272" tabindex="0"></div>
+  <div id="grip" class="grip" role="separator" aria-orientation="vertical" aria-valuemin="272" tabindex="0"></div>
+  <section id="box" inert>
+    <div class="box-top"><button id="box-back" class="tool"></button><button id="box-icon"></button><button id="ai" class="pc"></button><button id="box-more" class="tool"></button></div>
+    <div class="box-title"><input id="box-name" maxlength="200" enterkeyhint="done"><div id="box-word"></div></div>
+    <div id="rail" role="group"></div>
+    <div id="desk">
+      <div id="stage">
+        <div id="deck"></div>
+        <div id="bar"><label id="add-row" class="pc"><input id="add" maxlength="500" enterkeyhint="done"></label><button id="undo" class="tool"></button><button id="add-card"></button><button id="main"></button></div>
+      </div>
+    </div>
+  </section>
+  <section id="forms" class="over" inert>
+    <div class="over-top"><h2 id="forms-title"></h2><button id="forms-manage" class="pill"></button><button id="forms-close" class="tool"></button></div>
+    <div id="forms-list"></div>
+    <div class="forms-bar"><button id="bar-new" class="pill"></button><button id="bar-manage" class="pc"></button><button id="bar-fan" class="pc"></button></div>
+  </section>
+  <section id="edit" class="over" inert>
+    <div class="edit-top"><button id="edit-back" class="tool"></button><button id="edit-save" class="pill"></button></div>
+    <div class="edit-name"><input id="edit-name" maxlength="200" enterkeyhint="done"><button id="edit-look"></button></div>
+    <div id="edit-word" class="pc"></div>
+    <div class="edit-body">
+      <div class="edit-count"><span id="edit-title" class="phone"></span><span id="edit-count" class="phone"></span><span id="edit-what" class="pc"></span><span id="edit-tip" class="pc"></span></div>
+      <textarea id="edit-text" spellcheck="false"></textarea>
+      <div id="adders"></div>
+    </div>
+  </section>
+  <dialog id="ai-sheet">
+    <div class="win-top"><h2 id="ai-title"></h2><button id="ai-close" class="tool pc"></button></div>
+    <p id="ai-sub" role="status"></p>
+    <div id="ai-text" tabindex="0"></div>
+    <div class="two"><button id="md-save"></button><button id="md-copy" class="dark"></button></div>
+  </dialog>
+  <dialog id="drawer"><div id="places"></div><div class="two"><button id="to-trash"></button><button id="to-login"></button><button id="to-settings"></button></div></dialog>
+  <dialog id="more-sheet"></dialog>
+  <dialog id="note-sheet"></dialog>
+  <dialog id="trash">
+    <div class="trash-top"><h2 id="trash-title"></h2><button id="trash-clear" class="pill danger"></button><button id="trash-close" class="tool"></button></div>
+    <p id="trash-info"></p>
+    <div id="trash-list"></div>
+  </dialog>
+  <dialog id="ask"><h2 id="ask-title"></h2><p id="ask-text"></p><div class="two"><button id="ask-no"></button><button id="ask-yes" class="dark"></button></div></dialog>
+  <dialog id="export-sheet">
+    <div class="win-top"><h2 id="export-title"></h2><button id="export-close" class="tool pc"></button></div>
+    <p id="export-sub" role="status"></p>
+    <div id="export-list" role="group"></div>
+    <div class="two"><button id="export-copy"></button><button id="export-go" class="dark"></button></div>
+  </dialog>
+  <dialog id="auth" aria-labelledby="auth-title">
+    <div class="auth-top"><h2 id="auth-title"></h2><button id="auth-close" class="tool"></button></div>
+    <div class="bands phone" data-view="main" aria-hidden="true"><i class="c-mint"></i><i class="c-yellow"></i><i class="c-orange"></i><i class="c-cobalt"></i><i></i></div>
+    <div class="auth-body">
+      <p id="auth-msg" role="alert"></p>
+      <label id="auth-agree-row"><input type="checkbox" id="auth-agree"><span><span data-t="agreePre"></span><a href="https://pinnate-shift-676.notion.site/43ba95f8b3df8027b1c0f1453003f4b9" target="_blank" rel="noopener noreferrer" data-t="agreeLink"></a><span data-t="agreePost"></span></span></label>
+      <div data-view="main">
+        <button data-provider="google"><img src="icons/google.svg" alt="" width="22" height="22"><span data-t="google"></span></button>
+        <button data-provider="kakao"><img src="icons/kakao.svg" alt="" width="24" height="24"><span data-t="kakao"></span></button>
+        <p data-t="or"></p>
+        <form id="auth-form"><input id="auth-email" type="email" name="email" autocomplete="email" required><input id="auth-password" type="password" name="password" minlength="6"><button id="auth-submit" class="dark"></button></form>
+        <div class="auth-links"><button data-mode="signin" data-t="signin"></button><button data-mode="signup" data-t="signup"></button><button data-mode="reset" data-t="reset"></button></div>
+        <p data-t="local"></p>
+      </div>
+      <div data-view="consent"><button id="auth-yes" class="dark" data-t="agree"></button><button id="auth-no"></button></div>
+      <div data-view="link"><p id="auth-link-info"></p><button id="auth-link-no" data-t="cancel"></button><button id="auth-link-go" class="dark" data-t="linkGo"></button></div>
+      <form data-view="newpw" id="auth-newpw-form"><input id="auth-newpw" type="password" name="new-password" autocomplete="new-password" minlength="6" required><button id="auth-newpw-go" class="dark" data-t="savePassword"></button></form>
+      <div data-view="account"><p id="auth-user"></p><p data-t="leaveInfo"></p><button id="auth-signout" data-t="signOut"></button><button id="auth-delete" class="danger" data-t="delete"></button></div>
+      <div data-view="other"><p data-t="otherInfo"></p><button id="auth-other-no" class="dark" data-t="otherNo"></button><button id="auth-other-go" class="danger" data-t="otherGo"></button></div>
+      <div data-view="delete"><p data-t="deleteInfo"></p><button id="auth-export" data-t="export"></button><button id="auth-delete-go" class="danger" data-t="deleteGo"></button><button id="auth-delete-no" data-t="cancel"></button></div>
+    </div>
+  </dialog>
+  <dialog id="look-sheet"><div class="win-top"><h2 id="look-title"></h2><button id="look-close" class="tool pc"></button></div><div id="look-colors" role="group"></div><div id="look-icons" role="group"></div><button id="look-done"></button></dialog>
+  <dialog id="settings" aria-labelledby="settings-title">
+    <div class="win-top"><h2 id="settings-title"></h2><button id="settings-close" class="tool"></button></div>
+    <p id="install-info"></p>
+    <button id="install" class="dark"></button>
+    <a id="privacy" href="https://pinnate-shift-676.notion.site/43ba95f8b3df8027b1c0f1453003f4b9" target="_blank" rel="noopener noreferrer"></a>
+    <p id="version"></p>
+  </dialog>
+  <div id="toast" role="status"></div>
+</div>
+<script src="locales/ko.js?v=e0375a1"></script>
+<script src="js/logic.js?v=e0375a1"></script>
+<script src="js/look.js?v=e0375a1"></script>
+<script src="js/db.js?v=e0375a1"></script>
+<script src="js/samples.js?v=e0375a1"></script>
+<script src="js/zip.js?v=e0375a1"></script>
+<script src="js/config.js?v=e0375a1"></script>
+<script src="js/sync.js?v=e0375a1"></script>
+<script src="js/auth.js?v=e0375a1"></script>
+<script src="js/pwa.js?v=e0375a1"></script>
+<script src="js/app.js?v=e0375a1"></script>
+</body>
+</html>

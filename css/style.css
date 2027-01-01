@@ -1,0 +1,474 @@
+/* 색·모양은 메모 디자인 v2, 크기는 design/SPEC.md. 글자는 rem (폰 글자 크기를 따름) */
+:root { color-scheme: light dark; --bg: #F5F6F8; --paper: #FFF; --ink: #12151C; --sub: #5A6170; --field: #E9ECF1; --caret: #2B46E3; --bar: #FFF; --barbtn: #E9ECF1; --barsh: 0 0 0 1px rgba(0,0,0,.05), 0 6px 24px rgba(18,21,28,.16); --ring: rgba(18,21,28,.26); --line: #E3E6EB; --shade: 0 -3px 12px rgba(18,21,28,.07); --danger: #C92A2A; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0D0F14; --paper: #1B1E26; --ink: #F2F4F8; --sub: #A6ADBB; --field: #2A2E39; --caret: #8C9DFF; --bar: #2A2E39; --barbtn: #3D4350; --barsh: 0 10px 28px rgba(0,0,0,.45); --ring: rgba(255,255,255,.3); --line: #2A2E39; --shade: 0 -3px 12px rgba(0,0,0,.14); --danger: #FF8A80; } }
+.c-yellow { --c: #FFCF3F } .c-orange { --c: #FF7144 } .c-pink { --c: #FFA3C4 } .c-violet { --c: #B7A3FF } .c-cobalt { --c: #2B46E3 } .c-sky { --c: #8CCBFF } .c-mint { --c: #92E3C4 } .c-lime { --c: #C9E265 }
+[class*="c-"] { --on: #12151C; --onon: #FFF }
+.c-cobalt { --on: #FFF; --onon: #2B46E3 }
+
+* { box-sizing: border-box; margin: 0 }
+[hidden] { display: none !important }
+html, body { height: 100%; overflow: hidden; background: var(--bg); overscroll-behavior: none }
+body { color: var(--ink); font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; letter-spacing: -.02em; word-break: keep-all; overflow-wrap: anywhere; -webkit-text-size-adjust: 100% }
+button, input, textarea { font: inherit; color: inherit; letter-spacing: inherit; border: 0; background: none; padding: 0; border-radius: 0 }
+button { cursor: pointer; text-align: left; -webkit-tap-highlight-color: transparent; touch-action: manipulation }
+input, textarea { outline: 0; width: 100%; resize: none; caret-color: var(--caret) }
+input::placeholder, textarea::placeholder { color: var(--sub); opacity: 1 }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid currentColor; outline-offset: -3px }
+#box-name:focus-visible, #edit-name:focus-visible { outline: 0; box-shadow: 0 2px 0 currentColor }
+textarea:focus-visible, #quick:focus-visible { outline: 2px solid var(--sub); outline-offset: -2px }
+svg { display: block; flex: none }
+small { font-variant-numeric: tabular-nums }
+.tool { flex: none; display: grid; place-items: center; width: 48px; height: 52px; border-radius: 26px }
+
+#app { position: relative; height: 100%; max-width: 520px; margin: 0 auto; overflow: hidden }
+#home { position: absolute; inset: 0; display: flex; flex-direction: column }
+header { flex: none; display: flex; align-items: center; padding: calc(env(safe-area-inset-top) + 8px) 106px 4px 12px }
+#tools { position: absolute; top: calc(env(safe-area-inset-top) + 8px); right: 10px; display: flex; align-items: center; height: max(52px, 2.75rem) }
+h1 { flex: 1; min-width: 0; margin-left: 6px; font-size: 2rem; line-height: 1.375; font-weight: 760; letter-spacing: -.04em }
+#list { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 0 calc(env(safe-area-inset-bottom) + 112px); scrollbar-width: none }
+.empty { margin: 36px 24px; line-height: 1.55; color: var(--sub) }
+#plus, #box, .over, #toast { z-index: 1 }
+#plus, #to-forms { position: absolute; bottom: calc(env(safe-area-inset-bottom) + 20px); display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 60px; border-radius: 30px; font-size: min(1.125rem, 6vw); font-weight: 720; white-space: nowrap; box-shadow: var(--barsh) }
+#plus { right: 16px; width: calc(60% - 22px); background: var(--ink); color: var(--bg) }
+#to-forms { left: 16px; width: calc(40% - 22px); background: var(--bar) }
+
+/* 체크 네모 */
+.check { flex: none; display: grid; place-items: center }
+.check > span { display: grid; place-items: center; color: transparent; transition: background-color .16s }
+.check[aria-checked="true"] > span { background: var(--c); color: var(--on); box-shadow: none !important; border: 0 !important }
+.row, .all-row { display: flex; align-items: center }
+.text { flex: 1; min-width: 0; color: var(--ink) }
+.done .text, .done .text b { color: var(--sub) }
+
+/* 할 일 한 줄 */
+.all-row { padding: 0 12px }
+.all-row .check { width: 56px; min-height: 60px }
+.all-row .check > span { width: 34px; height: 34px; border-radius: 11px; box-shadow: inset 0 0 0 3px var(--c) }
+.all-row .text { display: flex; align-items: center; gap: 8px; min-height: 60px; padding: 9px 12px 9px 2px }
+.all-row .text > span { flex: 1; min-width: 0 }
+.all-row b, .all-row small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.all-row b { font-size: 1.0625rem; line-height: 1.35; font-weight: 640; letter-spacing: -.03em }
+.all-row small { margin-top: 2px; font-size: .875rem; line-height: 1.43; color: var(--sub) }
+.did, .day { padding: 14px 24px 4px; font-size: .8125rem; line-height: 1.38; font-weight: 640; color: var(--sub) }
+.did ~ .all-row .check, .did ~ .all-row .text { height: auto; min-height: 56px }
+.did ~ .all-row b { font-weight: 400 }
+
+/* 줄 목록: 끝낸 일, 찾기 (PC는 박스 목록도) */
+.nav-row { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 73px; padding: 8px 24px }
+.nav-row > small { flex: none; font-size: .875rem; font-weight: 600; color: var(--sub) }
+.tile { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 13px; background: var(--c); color: var(--on) }
+.nav-text { flex: 1; min-width: 0 }
+.nav-text > * { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.nav-text b { font-size: 1.0625rem; line-height: 1.35; font-weight: 640; letter-spacing: -.03em }
+.nav-text small { margin-top: 3px; font-size: .875rem; line-height: 1.43; color: var(--sub) }
+.group { margin-top: 10px }
+.group .nav-row { min-height: 52px; padding-bottom: 2px }
+.group .tile { width: 32px; height: 32px; border-radius: 10px }
+.group .tile svg { width: 18px; height: 18px }
+.group .all-row .check, .group .all-row .text { min-height: 52px }
+.group .all-row b { font-weight: 500 }
+#find-row { display: none; align-items: center }
+.finding #find-row { display: flex; flex: 1; min-width: 0 }
+.finding #find-row > svg, .finding #share, .finding #find { display: none }
+.finding #tools { left: 24px }
+.finding header { visibility: hidden }
+.finding #q { flex: 1; min-width: 0; height: 52px; font-size: min(2rem, 9vw); font-weight: 760; letter-spacing: -.03em }
+.finding #q:focus-visible { outline: 0; box-shadow: 0 2px 0 var(--sub) }
+
+/* 박스를 열면 */
+#box { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--c); color: var(--on); border-radius: 28px 28px 0 0; transform: translateY(100%); visibility: hidden; transition: transform .52s cubic-bezier(.22,1,.36,1), visibility .52s }
+#box.on { transform: none; visibility: visible; border-radius: 0; transition: transform .52s cubic-bezier(.22,1,.36,1) } /* 바로 보여야 커서를 둘 수 있음 */
+.box-top { flex: none; display: flex; align-items: center; padding: calc(env(safe-area-inset-top) + 6px) 12px 0 }
+#box-icon { display: grid; place-items: center; width: 52px; height: 48px; margin: 0 6px 0 auto; border-radius: 24px; background: color-mix(in srgb, currentColor 13%, transparent) }
+.box-title { flex: none; padding: 2px 24px 12px }
+#box-name { font-size: 1.6875rem; line-height: 1.4; font-weight: 760; letter-spacing: -.045em; text-overflow: ellipsis }
+#box-name::placeholder { color: inherit; opacity: .72 }
+#box-word { margin-top: 2px; font-size: .9375rem; line-height: 1.4; font-weight: 600 }
+#rail { position: relative; flex: none; display: flex; gap: 12px; overflow-x: auto; padding: 0 16px 12px; scrollbar-width: none }
+#rail button { position: relative; flex: none; display: flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 16px; border-radius: 24px; font-size: 1rem; font-weight: 700; letter-spacing: -.03em; white-space: nowrap; background: color-mix(in srgb, currentColor 12%, transparent) }
+#rail button + button::before { content: ""; position: absolute; right: 100%; width: 12px; height: 2px; background: var(--on); opacity: .45 }
+#rail [aria-pressed="true"] { background: var(--on); color: var(--onon) }
+#deck { flex: 1; min-height: 0; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; color: var(--ink) }
+.page { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; padding: 0 12px calc(env(safe-area-inset-bottom) + 84px) }
+.card { display: flex; flex-direction: column; height: 100%; border-radius: 28px; background: var(--paper); overflow: hidden; user-select: none; -webkit-user-select: none }
+.card-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 20px 2px }
+.card-name { flex: 1; min-width: 0; min-height: 48px; font-size: 1.375rem; font-weight: 760; letter-spacing: -.04em; text-overflow: ellipsis; user-select: text; -webkit-user-select: text }
+.card-name:focus-visible { outline: 0; box-shadow: 0 2px 0 currentColor }
+#rail[hidden] ~ #desk .card-head { display: none }
+#rail[hidden] ~ #desk .card-body { padding-top: 12px }
+h2 { font-size: 1.375rem; line-height: 1.36; font-weight: 760; letter-spacing: -.04em }
+.card-head small { font-size: 1rem; font-weight: 640; color: var(--sub) }
+.card-body { flex: 1; min-height: 0; overflow-y: auto; padding: 0 12px 10px 4px; scrollbar-width: none }
+.card-body .row { align-items: flex-start }
+.card-body .check { width: 56px; height: 54px }
+.card-body .check > span { width: 32px; height: 32px; border-radius: 10px; box-shadow: inset 0 0 0 3px var(--ring) }
+.card-body .text { min-height: 54px; padding: 15px 4px 15px 2px; font-size: 1.0625rem; line-height: 1.41; font-weight: 500 }
+.note { display: block; margin-top: 2px; font-size: .9375rem; line-height: 1.4; font-weight: 640; color: var(--ink); white-space: pre-line }
+.note-text, .note-more { user-select: text; -webkit-user-select: text }
+.note-more { display: block; line-height: 1.5 }
+.danger { color: var(--danger) }
+.add { color: var(--sub) }
+.add input { flex: 1; min-width: 0; min-height: 54px; padding-left: 2px; font-size: 1.0625rem; font-weight: 500; color: var(--ink); user-select: text; -webkit-user-select: text }
+.add input:focus-visible { outline: 0; box-shadow: 0 2px 0 var(--sub) }
+.go { flex: none; align-self: center; min-width: 64px; min-height: 48px; border-radius: 24px; text-align: center; font-weight: 700; background: var(--ink); color: var(--bg) }
+h3 { padding: 12px 12px 2px; font-size: .875rem; line-height: 1.43; font-weight: 640; color: var(--sub) }
+#bar { position: absolute; left: 16px; right: 16px; bottom: calc(env(safe-area-inset-bottom) + 12px); display: flex; align-items: center; gap: 6px; min-height: 60px; padding: 6px; border-radius: 30px; background: var(--bar); color: var(--ink); box-shadow: var(--barsh) }
+#bar .tool { width: 52px; height: 48px; border-radius: 24px }
+#add-card { flex: none; display: flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 14px; border-radius: 24px; background: var(--barbtn); font-size: min(1rem, 5vw); font-weight: 700; white-space: nowrap }
+#main { flex: 1; min-width: 0; min-height: 48px; padding: 0 10px; border-radius: 24px; text-align: center; font-size: min(1.0625rem, 5vw); font-weight: 700; background: var(--barbtn) }
+#main.tinted { background: var(--c); color: var(--on) }
+
+#toast { position: absolute; left: 16px; right: 16px; bottom: calc(env(safe-area-inset-bottom) + 92px); display: flex; justify-content: center; pointer-events: none }
+.over.on ~ #toast { bottom: calc(env(safe-area-inset-bottom) + 120px) }
+#toast span { display: flex; align-items: center; min-height: 48px; padding: 0 20px; border-radius: 26px; background: var(--ink); color: var(--bg); font-size: .9375rem; line-height: 1.47; font-weight: 640 }
+#toast button { min-height: 48px; margin: 0 -12px 0 10px; padding: 0 12px; pointer-events: auto; white-space: nowrap; font-weight: 760; text-decoration: underline; text-underline-offset: 3px }
+
+/* 빈 박스 */
+.field { display: block; padding: 15px 16px; border-radius: 16px; background: var(--field); color: var(--ink); font-size: 1.0625rem; line-height: 1.65 }
+.blank .card { padding: 14px 24px 24px; overflow-y: auto }
+.blank h3 { flex: none; padding: 12px 0; font-size: .9375rem }
+.blank .field { flex: none }
+
+/* 양식 고르기 · 만들기 */
+.over { position: absolute; inset: 0; display: flex; flex-direction: column; transform: translateY(100%); visibility: hidden; transition: transform .52s cubic-bezier(.22,1,.36,1), visibility .52s }
+.over.on { transform: none; visibility: visible }
+#forms { background: var(--bg) }
+.over-top { flex: none; display: flex; align-items: flex-start; gap: 2px; padding: calc(env(safe-area-inset-top) + 14px) 12px 20px 24px }
+.over-top h2 { flex: 1; min-width: 0; padding-top: 6px; font-size: min(1.625rem, 8vw); line-height: 1.31 }
+.pill { flex: none; min-height: 48px; padding: 0 20px; border-radius: 24px; font-size: 1rem; font-weight: 700; background: var(--field) }
+.pill[aria-pressed="true"], .dark { background: var(--ink); color: var(--bg) }
+#forms-list { flex: 1; min-height: 0; overflow-y: auto; padding-bottom: calc(env(safe-area-inset-bottom) + 92px); scrollbar-width: none }
+.form { position: relative; display: flex; align-items: flex-start; min-height: 112px; margin-bottom: -28px; padding-right: 24px; border-radius: 28px 28px 0 0; background: var(--c); color: var(--on); box-shadow: var(--shade) }
+.form:last-child { min-height: 100% }
+.form > svg { margin-top: 18px }
+.form-pick { flex: 1; min-width: 0; min-height: 84px; padding: 15px 16px 28px 24px; border-radius: 28px 28px 0 0 }
+.form-pick > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.form-pick b { font-size: 1.3125rem; line-height: 1.34; font-weight: 760; letter-spacing: -.04em }
+.form-pick small { margin-top: 3px; font-size: .875rem; line-height: 1.43; font-weight: 540 }
+.form-tools { flex: none; display: flex; gap: 6px; margin: 16px -4px 0 0 }
+.form-pick b > span { overflow: hidden; text-overflow: ellipsis }
+.manage .form-pick b { display: flex; align-items: center; gap: 8px }
+.form-tools button:disabled { opacity: .35 }
+.form-tools button { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 24px; background: color-mix(in srgb, currentColor 13%, transparent) }
+.forms-bar { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 12px; padding: 12px 16px calc(env(safe-area-inset-bottom) + 16px); border-radius: 28px 28px 0 0; background: var(--paper); box-shadow: var(--shade) }
+#bar-new { flex: 1; display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 56px; border-radius: 28px }
+#edit { background: var(--c); color: var(--on) }
+.edit-top { flex: none; display: flex; align-items: center; justify-content: space-between; padding: calc(env(safe-area-inset-top) + 6px) 16px 0 12px }
+#edit-save { background: #12151C; color: #FFF }
+.edit-name { flex: none; display: flex; align-items: center; gap: 12px; padding: 8px 24px 20px }
+#edit-name { flex: 1; min-width: 0; font-size: 1.6875rem; line-height: 1.4; font-weight: 760; letter-spacing: -.045em; text-overflow: ellipsis }
+#edit-name::placeholder { color: inherit; opacity: .72 }
+#edit-look { flex: none; display: grid; place-items: center; width: 60px; height: 60px; border-radius: 30px; background: color-mix(in srgb, currentColor 13%, transparent) }
+.edit-body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 20px 24px calc(env(safe-area-inset-bottom) + 88px); border-radius: 28px 28px 0 0; background: var(--paper); color: var(--ink); box-shadow: var(--shade) }
+.edit-count { flex: none; display: flex; justify-content: space-between; gap: 12px; padding-bottom: 10px; font-size: .875rem; line-height: 1.43; font-weight: 600; color: var(--sub) }
+#edit-text { flex: 1; min-height: 0; padding: 16px; border-radius: 18px; background: var(--field); font-size: 1rem; line-height: 1.625 }
+#adders { position: absolute; left: 16px; right: 16px; bottom: calc(env(safe-area-inset-bottom) + 12px); display: flex; gap: 6px; padding: 6px; border-radius: 30px; background: var(--bar); box-shadow: var(--barsh) }
+#adders button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; border-radius: 24px; font-size: 1.0625rem; font-weight: 700; background: var(--barbtn) }
+
+/* 아래에서 올라오는 판 */
+dialog { inset: auto 0 0; width: 100%; max-width: 520px; max-height: 90%; margin: 0 auto; padding: 26px 24px calc(env(safe-area-inset-bottom) + 28px); border: 0; border-radius: 32px 32px 0 0; background: var(--paper); color: var(--ink); overflow-y: auto }
+dialog::backdrop { background: rgba(10,12,18,.5) }
+.stack { position: relative; flex: none; width: 48px; height: 48px; margin: -12px; transform: scale(.55) }
+.stack i { position: absolute; left: 6px; right: 6px; top: 0; height: 30px; border-radius: 10px; background: var(--c) }
+.stack i + i { left: 3px; right: 3px; top: 8px }
+.stack i + i + i { left: 0; right: 0; top: 16px; height: 32px }
+#look-title { margin: 4px 0 18px; font-size: 1.4375rem; line-height: 1.3 }
+#look-colors { display: grid; grid-template-columns: repeat(8, 1fr) }
+#look-colors button { display: grid; place-items: center; height: 48px }
+#look-colors span { width: 34px; height: 34px; border-radius: 17px; background: var(--c) }
+#look-colors [aria-pressed="true"] span { box-shadow: 0 0 0 3px var(--paper), 0 0 0 6px var(--ink) }
+#look-icons { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 14px }
+#look-icons button { display: grid; place-items: center; height: 56px; border-radius: 18px; background: var(--field) }
+#look-icons [aria-pressed="true"] { background: var(--c); color: var(--on) }
+#look-done { width: 100%; min-height: 54px; margin-top: 20px; border-radius: 27px; text-align: center; font-size: 1.0625rem; font-weight: 700; background: var(--ink); color: var(--bg) }
+
+/* 메뉴 서랍 */
+#drawer { inset: 0 auto 0 0; width: 350px; max-width: calc(100% - 40px); height: 100%; max-height: none; margin: 0; padding: calc(env(safe-area-inset-top) + 20px) 16px calc(env(safe-area-inset-bottom) + 20px); border-radius: 0 32px 32px 0; box-shadow: none }
+#drawer[open] { display: flex; flex-direction: column }
+#places { flex: 1 }
+#places button { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 72px; margin-bottom: 8px; padding: 0 22px; border-radius: 24px; background: var(--field); font-size: 1.3125rem; font-weight: 760; letter-spacing: -.035em }
+#places small { font-size: 1rem; font-weight: 600 }
+#places [aria-current] { background: var(--ink); color: var(--bg) }
+#drawer .two button { font-size: 1rem }
+
+/* 두 버튼, ⋯ 메뉴, 묻는 창, 메모 */
+.two { flex: none; display: flex; gap: 8px; margin-top: 16px }
+.two button { flex: 1; min-width: 0; min-height: 54px; border-radius: 27px; text-align: center; font-size: 1.0625rem; font-weight: 700; background: var(--field) }
+.two .dark { flex: 1.5; background: var(--ink) }
+#more-sheet button { display: flex; align-items: center; gap: 13px; width: 100%; min-height: 56px; padding: 0 12px; border-radius: 18px; font-size: 1.0625rem; font-weight: 640 }
+#ask { z-index: 1 }
+#ask h2 { font-size: 1.4375rem; line-height: 1.35 }
+#ask p { padding: 8px 0; font-size: .9375rem; line-height: 1.53; color: var(--sub) }
+#ask p span { display: block }
+#note-sheet small { display: block; padding-bottom: 2px; font-size: .875rem; line-height: 1.43; font-weight: 600; color: var(--sub) }
+#note-sheet .note-text { min-height: 48px; font-size: 1.375rem; font-weight: 760; letter-spacing: -.04em; text-overflow: ellipsis }
+#note-sheet .note-text:focus-visible { outline: 0; box-shadow: 0 2px 0 currentColor }
+#note-sheet .note-more { margin-top: 8px; padding: 14px 16px; border-radius: 16px; background: var(--field); font-size: 1rem }
+
+/* AI에게 보내기, 여러 개 내보내기 */
+#ai-text { font-size: .9375rem; line-height: 1.6; white-space: pre-wrap }
+#ai-text:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px }
+#ai-text span { color: var(--sub); font-weight: 500 }
+.md-h1, .md-h2, .md-h3 { padding: 4px 0; font-size: 1.0625rem; font-weight: 730 }
+.md-h1 { padding: 1px 0; font-size: 1.25rem }
+.md-line, .md-note { padding: 1px 0 }
+.md-gap { height: 12px }
+#ai-sheet[open] { display: flex; flex-direction: column }
+#ai-text { flex: 1; min-height: 6rem; overflow-y: auto; padding: 4px 20px 16px; border-radius: 20px; background: var(--field) }
+#ai-text details { font-size: .875rem; line-height: 1.57; color: var(--sub) }
+#ai-text summary { display: flex; align-items: center; justify-content: space-between; min-height: 48px; font-weight: 600; cursor: pointer }
+#ai-text [open] summary svg { transform: rotate(180deg) }
+#ai-text [open] { padding-bottom: 10px }
+.win-top h2 { font-size: 1.4375rem; line-height: 1.3 }
+#ai-sheet { height: 82% }
+#ai-sub, #export-sub { padding: 6px 0 14px; font-size: .9375rem; line-height: 1.53; color: var(--sub) }
+#md-copy { order: -1; flex: 1; background: var(--field); color: inherit }
+#md-save { flex: 1.25; background: var(--ink); color: var(--bg) }
+#export-sheet[open] { display: flex; flex-direction: column }
+#export-list { flex: 1; min-height: 3.5rem; overflow-y: auto }
+.ex-row { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 54px; font-size: 1.0625rem; font-weight: 560 }
+.ex-row span { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 10px; background: var(--field); color: transparent }
+.ex-row[aria-checked="true"] span { background: var(--ink); color: var(--bg) }
+.ex-row b { flex: 1; min-width: 0; font-weight: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.ex-row small { flex: none; font-size: .9375rem; color: var(--sub) }
+.two button:disabled { opacity: .45; cursor: default }
+
+/* 설정 */
+#settings .win-top { display: flex; align-items: center; justify-content: space-between }
+#settings p { padding: 6px 0; font-size: .9375rem; line-height: 1.53; color: var(--sub) }
+#install { width: 100%; min-height: 54px; margin: 10px 0 4px; border-radius: 27px; text-align: center; font-size: 1.0625rem; font-weight: 700 }
+#privacy { display: flex; align-items: center; min-height: 48px; color: inherit; text-decoration: underline; text-underline-offset: 3px }
+
+/* 휴지통 */
+#trash { max-width: 520px; height: 100%; max-height: none; padding: calc(env(safe-area-inset-top) + 14px) 0 0; border-radius: 0; background: var(--bg) }
+.trash-top { display: flex; align-items: center; gap: 2px; padding: 0 12px 4px 24px }
+.trash-top h2 { flex: 1; min-width: 0; white-space: nowrap; font-size: min(1.875rem, 9vw); font-weight: 800 }
+#trash-info { padding: 0 24px 12px; font-size: .9375rem; line-height: 1.53; color: var(--sub); outline: 0 }
+.trash-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 77px; padding: 8px 12px 8px 24px }
+.trash-row .nav-text { flex: 1 1 6rem; margin-left: 6px } /* 글자가 크면 버튼은 다음 줄로 */
+.trash-row .pill { margin-left: auto }
+
+/* PC에만 있는 것 */
+#desk, #stage, .rail-name { display: contents }
+.grip, .pc { display: none }
+
+/* ---------- PC: 크기와 색은 design/web/web.css. 바꾸면 app.js의 wide도 같이 ----------
+   --fw 양식 칸, --lw 목록 칸 (app.js가 끌어 놓은 너비를 --forms-set, --nav-set에 넣음). 한 칸 최소 272, 박스 칸 최소 480 */
+/* 로그인 */
+#auth { max-width: 520px; height: 100%; max-height: none; padding: calc(env(safe-area-inset-top) + 14px) 0 calc(env(safe-area-inset-bottom) + 28px); border-radius: 0; background: var(--bg) }
+#auth [hidden] { display: none }
+.auth-top { display: flex; align-items: center; justify-content: space-between; gap: 2px; padding: 0 12px 4px 24px }
+.auth-top h2 { font-size: 1.875rem; line-height: 1.47; font-weight: 800; letter-spacing: -.04em }
+.bands { padding-top: 14px; overflow: hidden }
+.bands i { display: block; height: 61px; margin-bottom: -28px; border-radius: 28px 28px 0 0; background: var(--c, var(--bg)); box-shadow: 0 -2px 12px rgba(18,21,28,.08) }
+.auth-body { padding: 8px 24px 0 }
+.auth-body > div, .auth-body form { display: flex; flex-direction: column; gap: 12px }
+.auth-body p { font-size: .9375rem; line-height: 1.53; color: var(--sub); overflow-wrap: anywhere }
+#auth-user { font-size: 1.0625rem; color: var(--ink) }
+#auth-msg { color: var(--ink); font-weight: 650 }
+#auth-msg:not(:empty) { margin-bottom: 12px; padding: 12px 16px; border-radius: 16px; background: var(--field) }
+.auth-body button { min-height: 54px; padding: 8px 16px; border-radius: 27px; text-align: center; font-size: 1.0625rem; font-weight: 700; background: var(--field) }
+.auth-body .dark { background: var(--ink) }
+.auth-body button:disabled { opacity: .45; cursor: default }
+.auth-body input:not([type]), .auth-body input[type="email"], .auth-body input[type="password"] { min-height: 56px; padding: 0 18px; border-radius: 16px; background: var(--field); font-size: 1.0625rem; user-select: text; -webkit-user-select: text }
+.auth-body [data-provider] { display: flex; align-items: center; justify-content: center; gap: 10px; border-radius: 16px } /* 색과 로고는 구글·카카오가 정한 것 */
+.auth-body [data-provider="google"] { background: #FFF; color: #1F1F1F; box-shadow: inset 0 0 0 1px #747775 }
+.auth-body [data-provider="kakao"] { background: #FEE500; color: #191600 }
+.auth-body .auth-links { display: flex; flex-flow: row wrap; justify-content: center }
+.auth-links button { min-height: 48px; background: none; font-size: .9375rem }
+#auth-agree-row { display: flex; align-items: center; gap: 12px; min-height: 48px; margin-bottom: 12px; font-size: .9375rem; line-height: 1.53 }
+#auth-agree { flex: none; width: 24px; height: 24px; accent-color: var(--ink) }
+#auth a { display: inline-block; padding: 12px 0; text-decoration: underline; text-underline-offset: 3px }
+
+@media (min-width: 56.25em) and (min-height: 501px), (min-width: 56.25em) and (pointer: fine) {
+  .pc { display: inline }
+  .phone { display: none }
+  .tool { height: 48px; border-radius: 24px }
+  .tool.pc { display: grid }
+  .tool:hover { background: color-mix(in srgb, currentColor 9%, transparent) }
+  #app { --lw: clamp(272px, var(--nav-set, clamp(300px, 32vw, 380px)), 100vw - 480px); max-width: none; display: grid; grid-template: minmax(64px, auto) minmax(56px, auto) auto minmax(0, 1fr) / var(--lw) minmax(0, 1fr) }
+  #home { display: contents }
+  header { grid-area: 1 / 1; gap: 6px; padding: 0 10px }
+  h1 { margin: 0; font-size: 1.5rem; line-height: 1.42; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+  #plus { position: static; flex: none; gap: 8px; width: auto; min-height: 48px; padding: 0 20px 0 16px; border-radius: 24px; box-shadow: none; font-size: 1rem; font-weight: 700 }
+  #plus:hover { opacity: .88 }
+  #tools { position: static; grid-area: 2 / 1; height: auto; gap: 4px; padding: 0 8px 0 10px }
+  #tools #share { order: 1 }
+  #tools #share svg { width: 23px; height: 23px }
+  #find { display: none }
+  #find-row { flex: 1; min-width: 0; display: flex; gap: 10px; min-height: 48px; padding-left: 14px; border-radius: 16px; background: var(--field); font-size: 1rem; font-weight: 500; cursor: text }
+  #find-row > svg { color: var(--sub) }
+  #q { flex: 1; min-width: 0; min-height: 48px; text-overflow: ellipsis }
+  #q:focus-visible { outline: 0 }
+  #find-row:has(#q:focus-visible) { outline: 2px solid var(--sub); outline-offset: -2px }
+
+  /* 목록 */
+  #list { grid-area: 4 / 1; padding: 4px 10px 300px; scrollbar-width: auto }
+  .did, .day { padding: 12px 14px 5px; font-size: .8125rem; line-height: 1.38; font-weight: 640; letter-spacing: -.02em; color: var(--sub) }
+  .nav-row { padding: 8px 14px; border-radius: 20px }
+  .group { margin-top: 6px; border-radius: 20px }
+  .group .nav-row { padding: 6px 14px 2px }
+  #list .empty { margin: 24px 14px }
+  #list .all-row { padding: 0; border-radius: 20px }
+  #list .all-row .check { width: 60px; height: 68px }
+  #list .all-row .check > span { width: 32px; height: 32px; border-radius: 10px; box-shadow: inset 0 0 0 2.5px var(--c) }
+  #list .all-row .text { min-height: 68px; padding: 8px 14px 8px 0 }
+  #list .group .all-row .check, #list .group .all-row .text { height: auto; min-height: 52px }
+  #list .group .all-row b { font-size: 1rem; font-weight: 500 }
+  #list > .nav-row:hover, #list > .all-row:hover, .group:hover { background: color-mix(in srgb, var(--field) 50%, var(--bg)) }
+  #list > .nav-row[aria-current], #list > .all-row:has([aria-current]), .group:has([aria-current]) { background: var(--field) }
+
+  /* 양식 종이. 좁은 창에서는 목록 아래에 4장, [양식 모두]를 누르면 위로 펼침 */
+  .over { position: relative; transform: none; transition: none }
+  #forms { grid-area: 3 / 1 / 5 / 2; z-index: 3; align-self: end; width: 100%; height: calc(182px + 6rem); padding-top: 8px; overflow: hidden; visibility: visible; background: none; pointer-events: none; transition: height .52s cubic-bezier(.22,1,.36,1) }
+  #forms.up { height: 100%; overflow-y: auto; background: var(--bg); pointer-events: auto }
+  #forms:not(.up) .form:nth-child(n + 5) { display: none }
+  .over-top { display: none }
+  #forms-list { display: contents }
+  .form, .form:last-child { flex: none; height: calc(52px + 1.5rem); min-height: 0; margin-bottom: -28px; padding: 0; transition: transform .3s cubic-bezier(.22,1,.36,1); pointer-events: auto }
+  .form:hover { transform: translateY(-6px) }
+  .form > svg { position: absolute; right: 24px; top: 12px; width: 25px; height: 25px; margin: 0; pointer-events: none }
+  .form-pick { align-self: stretch; display: flex; align-items: flex-start; min-height: 0; padding: 12px 62px 0 24px }
+  .manage .form-pick { padding-right: 160px }
+  .form-tools button:disabled { opacity: .3; background: none }
+  .form-pick b { font-size: 1.0625rem; line-height: 1.41; font-weight: 700; letter-spacing: -.03em }
+  .form-pick small { display: none }
+  .form-tools { position: absolute; right: 14px; top: 0; gap: 0; margin: 0 }
+  .form-tools button { background: none }
+  .form-tools button:hover { background: color-mix(in srgb, currentColor 12%, transparent) }
+  .form-tools svg { width: 20px; height: 20px }
+  .forms-bar { position: sticky; bottom: 0; flex: 1 0 76px; align-items: flex-end; gap: 6px; min-height: 76px; padding: 12px; pointer-events: auto }
+  .forms-bar button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 9px; min-width: 0; min-height: 52px; padding: 0 8px; border-radius: 18px; background: var(--field); color: inherit; font-size: 1rem; font-weight: 660; white-space: nowrap }
+  .forms-bar button:hover { background: color-mix(in srgb, var(--ink) 16%, var(--paper)) }
+  .forms-bar #bar-manage[aria-pressed="true"] { background: var(--ink); color: var(--bg) }
+  .forms-bar #bar-new, #forms:not(.up) #bar-manage { display: none }
+  .manage .forms-bar #bar-new { display: flex }
+
+  /* 너비 조절 */
+  .grip { position: absolute; z-index: 6; top: 0; bottom: 0; width: 10px; align-items: center; cursor: col-resize; touch-action: none; user-select: none; -webkit-user-select: none }
+  .grip::before { content: ""; width: 4px; height: 40px; border-radius: 2px; background: var(--sub); opacity: .35; transition: height .2s }
+  .grip:hover::before, .grip:active::before, .grip:focus-visible::before { height: 100%; background: var(--caret); opacity: 1 }
+  .grip:focus-visible { outline: 0 }
+  #grip { display: grid; left: var(--lw) }
+
+  /* 박스 */
+  #box, #edit { grid-area: 1 / 2 / 5 / 3; min-width: 0; min-height: 0; display: grid; grid-template: minmax(64px, auto) auto auto minmax(0, 1fr) / auto minmax(0, 1fr) auto auto; align-items: center; overflow: hidden }
+  #box { container: box / inline-size; position: relative; transform: none; border-radius: 0; transition: none }
+  .box-top, .box-title, .edit-top, .edit-name { display: contents }
+  #box-back { display: none }
+  #box-icon, #edit-look { grid-area: 1 / 1; width: 44px; height: 48px; margin: 0 10px 0 16px; border-radius: 22px; background: none }
+  #box-icon:hover, #edit-look:hover { background: color-mix(in srgb, currentColor 12%, transparent) }
+  #box-icon svg, #edit-look svg { width: 30px; height: 30px }
+  #box-name, #edit-name { grid-area: 1 / 2; min-height: 48px; font-size: 1.8125rem; font-weight: 800 }
+  #ai, #edit-save { grid-area: 1 / 3; display: flex; align-items: center; gap: 9px; min-height: 48px; margin-left: 10px; padding: 0 20px 0 17px; border-radius: 24px; background: #12151C; color: #FFF; font-weight: 700; white-space: nowrap }
+  #edit-save { padding: 0 24px }
+  #ai:hover, #edit-save:hover { background: #2A2E39 }
+  #box-more, #edit-back { grid-area: 1 / 4; margin: 0 12px 0 10px }
+  #rail { grid-area: 2 / 1 / 3 / -1; gap: 6px; padding: 6px 20px 0 }
+  #rail button, #rail [aria-pressed="true"] { flex: 1 0 96px; min-width: 0; display: block; padding: 6px 4px 8px; border-radius: 16px; background: none; color: inherit }
+  #rail button + button::before { display: none }
+  #rail button:hover { background: color-mix(in srgb, currentColor 7%, transparent) }
+  .meter { display: block; height: 13px; overflow: hidden; border-radius: 5px; box-shadow: inset 0 0 0 2px currentColor }
+  .meter i { display: block; height: 100%; background: currentColor }
+  .rail-name { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; min-height: 32px; margin-top: 8px; padding: 0 4px; border-radius: 16px; font-size: .9375rem; font-weight: 660 }
+  .rail-name svg { width: 16px; height: 16px }
+  .rail-name span { overflow: hidden; text-overflow: ellipsis }
+  #rail [aria-pressed="true"] .rail-name { padding: 0 13px; background: var(--on); color: var(--onon) }
+  #box-word, #edit-word { display: block; grid-area: 3 / 1 / 4 / -1; margin: 0; padding: 2px 24px 16px; font-size: .9375rem; line-height: 1.4; font-weight: 600 }
+  #desk { grid-area: 4 / 1 / 5 / -1; align-self: stretch; min-height: 0; display: flex; gap: 12px; color: var(--ink) }
+  #stage { flex: 1; min-width: 0; position: relative; display: flex; flex-direction: column }
+  #stage::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 100px; background: linear-gradient(transparent, var(--paper) 62px); pointer-events: none }
+  #stage:has(.blank)::after { display: none }
+  #deck { border-radius: 28px 28px 0 0 }
+  .page { padding: 0 }
+  .card { border-radius: 28px 28px 0 0 }
+  .card-head { align-items: baseline; padding: 26px max(28px, (100% - 720px) / 2 + 28px) 14px }
+  .card-name { font-size: 1.5625rem; font-weight: 780 }
+  #rail[hidden] ~ #desk .card-body { padding-top: 26px }
+  .card-body { padding: 0 max(24px, (100% - 720px) / 2 + 24px) 116px; scroll-padding-bottom: 116px; scrollbar-width: auto }
+  .card-body .row { border-radius: 18px }
+  .card-body .row:hover { background: color-mix(in srgb, var(--field) 55%, transparent) }
+  .card-body .check { width: 54px; height: 56px }
+  .card-body .check > span { box-shadow: inset 0 0 0 2.5px var(--ring) }
+  .card-body .text { min-height: 56px; padding: 16px 14px 16px 2px; font-weight: 520 }
+  .card-body .add { display: none }
+  .card-body .note-text { flex: 1; min-width: 0; min-height: 56px; margin-right: 10px; font-size: 1.0625rem; font-weight: 520; text-overflow: ellipsis }
+  .note-text:focus-visible { outline: 0; box-shadow: 0 2px 0 currentColor }
+  .card-body .noting .row:hover { background: none }
+  .wr { margin: 2px 10px 12px 54px; padding: 6px; border-radius: 18px; background: var(--field) }
+  .wr .note-more { padding: 10px 12px; font-size: 1rem; font-weight: 500 }
+  .wr .note-more:focus-visible { outline: 0 }
+  .wr div { display: flex; justify-content: space-between }
+  .wr button { min-height: 48px; padding: 0 18px; border-radius: 24px; font-size: .9375rem; font-weight: 700 }
+  .if .wr { background: var(--paper) }
+  .if { margin-top: 20px; padding: 16px 0 8px; border-radius: 24px; background: color-mix(in srgb, var(--field) 55%, transparent) }
+  .if h3 { padding: 0 18px 4px; font-weight: 660 }
+  .card-body .if .row:hover { background: var(--field) }
+  .blank .card { padding: 26px max(24px, (100% - 720px) / 2 + 24px) 92px }
+  .blank h3 { padding: 0 4px 12px; font-size: .875rem }
+  .blank .field { flex: 1; min-height: 120px; padding: 20px 22px; border-radius: 22px; font-size: 1rem; line-height: 1.69 }
+
+  /* 아래 떠 있는 줄 */
+  #bar { z-index: 1; bottom: 14px; max-width: 740px; margin: 0 auto }
+  #add-row { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 8px 0 16px; border-radius: 24px }
+  #add-row:focus-within { background: var(--barbtn) }
+  #add { min-width: 0; min-height: 48px; font-size: 1.0625rem; font-weight: 540 }
+  #add:focus-visible { outline: 0 }
+  #bar #undo { display: flex; align-items: center; gap: 7px; width: auto; min-height: 48px; margin-left: auto; padding: 0 14px; color: var(--sub); font-size: .9375rem; font-weight: 660; white-space: nowrap }
+  #undo svg { width: 20px; height: 20px }
+  #undo:hover { background: var(--barbtn) }
+  #main { flex: none; display: flex; align-items: center; gap: 7px; min-width: auto; margin-left: auto; padding: 0 20px; font-size: 1rem; font-weight: 720; white-space: nowrap }
+  #undo:not([hidden]) ~ #main, #add-card:not([hidden]) ~ #main { margin-left: 0 }
+  #add-card { padding: 0 16px; font-size: 1rem }
+  #add-card:hover { background: color-mix(in srgb, var(--ink) 16%, var(--bar)) }
+  #main.dark { background: var(--ink); color: var(--bg) }
+
+  @container box (max-width: 620px) { #undo .pc { display: none } }
+
+  /* 양식 쓰기 */
+  #edit { visibility: visible }
+  #edit:not(.on) { display: none }
+  #edit-name { width: 100% }
+  .edit-body { grid-area: 4 / 1 / 5 / -1; align-self: stretch; padding: 26px max(24px, (100% - 720px) / 2 + 24px) 92px; box-shadow: none }
+  .edit-count { padding: 0 4px 12px; font-weight: 640 }
+  #edit-text { padding: 20px 22px; border-radius: 22px; line-height: 1.69 }
+  #adders { max-width: 740px; margin: 0 auto; bottom: 14px }
+  #adders button { font-size: 1rem }
+
+  /* 창 */
+  dialog { inset: 0; width: 440px; max-width: calc(100% - 32px); height: fit-content; max-height: calc(100% - 32px); margin: auto; padding: 28px; border-radius: 32px; box-shadow: 0 24px 70px rgba(10,12,18,.3) }
+  .win-top { display: flex; align-items: center; justify-content: space-between; margin: -8px -10px 0 0 }
+  .win-top h2 { margin: 0; font-size: 1.5rem; line-height: 1.33; font-weight: 780 }
+  #look-title { margin: 0 }
+  #look-colors { margin-top: 12px }
+  #ai-sheet { width: 560px; height: fit-content }
+  #export-sheet { width: 480px }
+  #ai-sub, #export-sub { padding: 2px 0 16px }
+  #md-copy { order: 0; background: var(--ink); color: var(--bg) }
+  #md-save { flex: 1; background: var(--field); color: inherit }
+  .two .dark { flex: 1 }
+  #auth { width: 440px; height: fit-content; max-height: calc(100% - 32px); padding: 20px 0 28px; border-radius: 32px; background: var(--paper) }
+  #drawer { inset: 0 auto 0 0; width: 350px; height: 100%; max-height: none; margin: 0; padding: 20px 16px; border-radius: 0 32px 32px 0 }
+  #more-sheet { inset: 60px 12px auto auto; width: 232px; margin: 0; padding: 8px; border-radius: 26px; background: var(--bar); box-shadow: 0 16px 44px rgba(18,21,28,.2) }
+  #more-sheet::backdrop { background: none }
+  #more-sheet button { min-height: 50px; padding: 0 15px; font-size: 1rem }
+  #more-sheet button:hover { background: var(--barbtn) }
+  #ask h2 { margin: -4px 0 0; font-size: 1.5rem; font-weight: 780 }
+  #trash { width: 520px; max-width: calc(100% - 32px); height: fit-content; min-height: 320px; max-height: calc(100% - 32px); padding: 20px 0; border-radius: 32px; background: var(--paper) }
+  #toast, #box.on ~ #toast, .over.on ~ #toast { z-index: 7; left: 0; right: 0; bottom: 92px } /* 손잡이(6)보다 위 */
+}
+/* 3칸: 양식 · 목록 · 박스 */
+@media (min-width: 77.5em) and (min-height: 501px), (min-width: 77.5em) and (pointer: fine) {
+  #app { --f: min(400px, (100vw - 640px) / 2); --fw: clamp(272px, var(--forms-set, var(--f)), 100vw - 752px); --lw: clamp(272px, var(--nav-set, var(--f)), 100vw - 480px - var(--fw)); grid-template: minmax(64px, auto) auto minmax(0, 1fr) / var(--fw) var(--lw) minmax(0, 1fr) }
+  #tools { grid-area: 1 / 2 }
+  #list { grid-area: 3 / 2; padding-bottom: 24px }
+  #forms, #forms.up { grid-area: 2 / 1 / 4 / 2; z-index: auto; align-self: stretch; height: auto; min-height: 0; padding-top: 4px; overflow: hidden auto; pointer-events: auto }
+  #forms:not(.up) .form:nth-child(n + 5) { display: flex }
+  #forms:not(.up) #bar-manage { display: flex }
+  #bar-fan, .forms-bar #bar-fan { display: none }
+  #box, #edit { grid-area: 1 / 3 / 4 / 4 }
+  #grip-forms { display: grid; left: var(--fw) }
+  #grip { left: calc(var(--fw) + var(--lw)) }
+}
+@media (min-width: 56.25em) and (any-pointer: coarse) { .grip { width: 24px; margin-left: -8px; justify-content: center } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important } }
