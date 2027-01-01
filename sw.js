@@ -1,6 +1,6 @@
 // 서비스 워커: 앱 파일만 저장해서 인터넷이 없어도 열리게 함. 할 일은 IndexedDB에 있고 여기서 다루지 않음
 // 배포한 것에서만 켜짐 (js/pwa.js). scripts/deploy-pages.ps1이 VERSION을 커밋 번호로 바꿈 → 새 배포 = 새 캐시
-const VERSION = 'e0375a1', CACHE = `todo-${VERSION}`; // 같은 주소를 쓰는 메모의 캐시(memo-)는 건드리지 않음
+const VERSION = 'eea721d', CACHE = `todo-${VERSION}`; // 같은 주소를 쓰는 메모의 캐시(memo-)는 건드리지 않음
 const V = `?v=${VERSION}`;
 // js/vendor/supabase.js는 로그인할 때만 받으므로 뺌 (받으면 그때 저장됨)
 const FILES = ['./', `css/style.css${V}`, `locales/ko.js${V}`, ...['logic', 'look', 'db', 'samples', 'zip', 'config', 'sync', 'auth', 'pwa', 'app'].map(f => `js/${f}.js${V}`),
